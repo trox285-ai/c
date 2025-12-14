@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الرسومات البيانية - منصة رفيق الباحث</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            direction: rtl;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(600px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .chart-container {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .chart-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+        }
+        
+        .chart-title {
+            text-align: center;
+            color: #333;
+            font-size: 1.4em;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        .chart-number {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            margin-left: 10px;
+        }
+        
+        canvas {
+            max-height: 400px;
+        }
+        
+        .full-width {
+            grid-column: 1 / -1;
+        }
+        
+        .instructions {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .instructions h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        
+        .instructions ul {
+            list-style-position: inside;
+            color: #555;
+            line-height: 1.8;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+        
+        @media (max-width: 768px) {
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .chart-container {
+                padding: 20px;
+            }
+        }
+        
+        .print-button {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border-radius: 10px;
+            cursor: pointer;
+            margin: 20px auto;
+            display: block;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .print-button:hover {
+            background: #667eea;
+            color: white;
+            transform: scale(1.05);
+        }
+        
+        @media print {
+            body {
+                background: white;
+            }
+            
+            .print-button, .instructions {
+                display: none;
+            }
+            
+            .chart-container {
+                page-break-inside: avoid;
+                box-shadow: none;
+                border: 1px solid #ddd;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 الرسومات البيانية لنتائج الاستبانة</h1>
+            <p>فاعلية استخدام منصة "رفيق الباحث" الرقمية في تنمية مهارات البحث العلمي</p>
+            <p style="font-size: 0.9em; margin-top: 10px;">ثانوية الكسائي بالخبر - العام الدراسي 1446-1447هـ</p>
+        </div>
+        
+        <button class="print-button" onclick="window.print()">🖨️ طباعة جميع الرسومات</button>
+        
+        <div class="chart-grid">
+            <!-- الشكل 1: توزيع الطلاب حسب طريقة إنجاز البحوث -->
+            <div class="chart-container">
+                <h2 class="chart-title">
+                    <span class="chart-number">الشكل 1</span>
+                    توزيع الطلاب حسب طريقة إنجاز البحوث
+                </h2>
+                <canvas id="chart1"></canvas>
+            </div>
+            
+            <!-- الشكل 2: التحديات القبلية -->
+            <div class="chart-container">
+                <h2 class="chart-title">
+                    <span class="chart-number">الشكل 2</span>
+                    نسب التحديات القبلية التي يواجهها الطلاب
+                </h2>
+                <canvas id="chart2"></canvas>
+            </div>
+            
+            <!-- الشكل 3: سهولة الاستخدام -->
+            <div class="chart-container">
+                <h2 class="chart-title">
+                    <span class="chart-number">الشكل 3</span>
+                    تقييم سهولة استخدام المنصة
+                </h2>
+                <canvas id="chart3"></canvas>
+            </div>
+            
+            <!-- الشكل 4: تقييم الفاعلية -->
+            <div class="chart-container">
+                <h2 class="chart-title">
+                    <span class="chart-number">الشكل 4</span>
+                    تقييم فاعلية المنصة (نسبة الموافقة بشدة)
+                </h2>
+                <canvas id="chart4"></canvas>
+            </div>
+            
+            <!-- الشكل 5: مقارنة معدلات الإنجاز -->
+            <div class="chart-container full-width">
+                <h2 class="chart-title">
+                    <span class="chart-number">الشكل 5</span>
+                    مقارنة معدلات إنجاز البحث بين العامين 1446هـ و1447هـ
+                </h2>
+                <canvas id="chart5"></canvas>
+            </div>
+            
+            <!-- الشكل 6: نسب الإنجاز بين العامين -->
+            <div class="chart-container">
+                <h2 class="chart-title">
+                    <span class="chart-number">الشكل 6أ</span>
+                    نسب الإنجاز - العام 1446هـ (قبل المنصة)
+                </h2>
+                <canvas id="chart6a"></canvas>
+            </div>
+            
+            <div class="chart-container">
+                <h2 class="chart-title">
+                    <span class="chart-number">الشكل 6ب</span>
+                    نسب الإنجاز - العام 1447هـ (بعد المنصة)
+                </h2>
+                <canvas id="chart6b"></canvas>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <h3>📋 ملاحظات استخدام الرسومات:</h3>
+            <ul>
+                <li><strong>جميع الرسومات تفاعلية:</strong> مرر الفأرة فوق أي عنصر لرؤية التفاصيل</li>
+                <li><strong>للطباعة:</strong> اضغط على زر "طباعة" أعلاه أو Ctrl+P</li>
+                <li><strong>لحفظ رسم منفرد:</strong> انقر بزر الماوس الأيمن على الرسم واختر "حفظ الصورة"</li>
+                <li><strong>للنسخ إلى Word:</strong> التقط صورة للشاشة (Screenshot) أو استخدم Snipping Tool</li>
+                <li><strong>الألوان احترافية:</strong> مناسبة للطباعة الملونة والأبيض والأسود</li>
+                <li><strong>الدقة عالية:</strong> جودة مناسبة للنشر العلمي</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // إعدادات عامة للرسومات
+        Chart.defaults.font.family = "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
+        Chart.defaults.font.size = 14;
+        
+        // الألوان المستخدمة
+        const colors = {
+            primary: '#667eea',
+            secondary: '#764ba2',
+            success: '#48bb78',
+            warning: '#ed8936',
+            danger: '#f56565',
+            info: '#4299e1',
+            purple: '#9f7aea',
+            pink: '#ed64a6',
+            teal: '#38b2ac',
+            orange: '#f6ad55'
+        };
+        
+        // الشكل 1: توزيع الطلاب حسب طريقة إنجاز البحوث
+        const ctx1 = document.getElementById('chart1').getContext('2d');
+        new Chart(ctx1, {
+            type: 'pie',
+            data: {
+                labels: [
+                    'أقوم بنفسي (25.6%)',
+                    'القرطاسيات (59%)',
+                    'تحميل جاهزة (6.4%)',
+                    'مع زميل (3.8%)',
+                    'الذكاء الاصطناعي (5.1%)'
+                ],
+                datasets: [{
+                    data: [20, 46, 5, 3, 4],
+                    backgroundColor: [
+                        colors.success,
+                        colors.warning,
+                        colors.danger,
+                        colors.info,
+                        colors.purple
+                    ],
+                    borderWidth: 3,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 15,
+                            font: {
+                                size: 13
+                            }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const total = 78;
+                                const value = context.parsed;
+                                const percentage = ((value / total) * 100).toFixed(1);
+                                return context.label + ': ' + value + ' طالب (' + percentage + '%)';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        
+        // الشكل 2: التحديات القبلية
+        const ctx2 = document.getElementById('chart2').getContext('2d');
+        new Chart(ctx2, {
+            type: 'bar',
+            data: {
+                labels: [
+                    'التشتت عند البدء',
+                    'صعوبة الترتيب',
+                    'صعوبة صياغة المشكلة',
+                    'صعوبة التوثيق APA',
+                    'استهلاك وقت التنسيق',
+                    'إرباك التسليم'
+                ],
+                datasets: [{
+                    label: 'نسبة الموافقة (%)',
+                    data: [93.6, 88.5, 80.8, 74.4, 70.5, 19.2],
+                    backgroundColor: [
+                        colors.danger,
+                        colors.danger,
+                        colors.warning,
+                        colors.warning,
+                        colors.warning,
+                        colors.success
+                    ],
+                    borderColor: [
+                        colors.danger,
+                        colors.danger,
+                        colors.warning,
+                        colors.warning,
+                        colors.warning,
+                        colors.success
+                    ],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return 'نسبة الموافقة: ' + context.parsed.x + '%';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        max: 100,
+                        ticks: {
+                            callback: function(value) {
+                                return value + '%';
+                            }
+                        },
+                        title: {
+                            display: true,
+                            text: 'نسبة الطلاب الموافقين (%)'
+                        }
+                    }
+                }
+            }
+        });
+        
+        // الشكل 3: سهولة الاستخدام
+        const ctx3 = document.getElementById('chart3').getContext('2d');
+        new Chart(ctx3, {
+            type: 'bar',
+            data: {
+                labels: [
+                    'سهولة الوصول\nووضوح الواجهة',
+                    'سهولة التنقل\nبين الفصول',
+                    'وضوح التعليمات\nوالأمثلة'
+                ],
+                datasets: [
+                    {
+                        label: 'ممتاز',
+                        data: [46, 40, 65],
+                        backgroundColor: colors.success,
+                        borderColor: colors.success,
+                        borderWidth: 2
+                    },
+                    {
+                        label: 'جيد جداً',
+                        data: [20, 20, 5],
+                        backgroundColor: colors.info,
+                        borderColor: colors.info,
+                        borderWidth: 2
+                    },
+                    {
+                        label: 'جيد',
+                        data: [10, 12, 6],
+                        backgroundColor: colors.warning,
+                        borderColor: colors.warning,
+                        borderWidth: 2
+                    },
+                    {
+                        label: 'مقبول',
+                        data: [0, 1, 0],
+                        backgroundColor: colors.orange,
+                        borderColor: colors.orange,
+                        borderWidth: 2
+                    },
+                    {
+                        label: 'ضعيف',
+                        data: [2, 5, 2],
+                        backgroundColor: colors.danger,
+                        borderColor: colors.danger,
+                        borderWidth: 2
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 10
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.dataset.label + ': ' + context.parsed.y + ' طالب';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        stacked: true,
+                        ticks: {
+                            font: {
+                                size: 11
+                            }
+                        }
+                    },
+                    y: {
+                        stacked: true,
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'عدد الطلاب'
+                        }
+                    }
+                }
+            }
+        });
+        
+        // الشكل 4: تقييم الفاعلية
+        const ctx4 = document.getElementById('chart4').getContext('2d');
+        new Chart(ctx4, {
+            type: 'bar',
+            data: {
+                labels: [
+                    'اختصار الوقت\nوالجهد',
+                    'فهم الترتيب\nوالتسلسل',
+                    'ميزة الإرسال\nللمعلم',
+                    'أداة مولد\nالمراجع APA',
+                    'شكل البحث\nالاحترافي',
+                    'تحسن المهارات\nالبحثية',
+                    'التوصية\nبالتعميم'
+                ],
+                datasets: [{
+                    label: 'نسبة الموافقة بشدة (%)',
+                    data: [96.2, 94.9, 96.2, 84.6, 79.5, 76.9, 70.5],
+                    backgroundColor: [
+                        colors.primary,
+                        colors.primary,
+                        colors.primary,
+                        colors.secondary,
+                        colors.secondary,
+                        colors.purple,
+                        colors.purple
+                    ],
+                    borderColor: colors.primary,
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return 'موافق بشدة: ' + context.parsed.y + '%';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        ticks: {
+                            callback: function(value) {
+                                return value + '%';
+                            }
+                        },
+                        title: {
+                            display: true,
+                            text: 'نسبة الموافقة بشدة (%)'
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            font: {
+                                size: 11
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        
+        // الشكل 5: مقارنة معدلات الإنجاز بين العامين
+        const ctx5 = document.getElementById('chart5').getContext('2d');
+        new Chart(ctx5, {
+            type: 'bar',
+            data: {
+                labels: ['العام 1446هـ (قبل المنصة)', 'العام 1447هـ (بعد المنصة)'],
+                datasets: [
+                    {
+                        label: 'عدد الطلاب الذين أنجزوا',
+                        data: [98, 176],
+                        backgroundColor: colors.success,
+                        borderColor: colors.success,
+                        borderWidth: 2
+                    },
+                    {
+                        label: 'عدد الطلاب الذين لم ينجزوا',
+                        data: [105, 20],
+                        backgroundColor: colors.danger,
+                        borderColor: colors.danger,
+                        borderWidth: 2
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            padding: 20,
+                            font: {
+                                size: 14
+                            }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const total = context.chart.data.datasets[0].data[context.dataIndex] + 
+                                            context.chart.data.datasets[1].data[context.dataIndex];
+                                const percentage = ((context.parsed.y / total) * 100).toFixed(1);
+                                return context.dataset.label + ': ' + context.parsed.y + ' طالب (' + percentage + '%)';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: {
+                            font: {
+                                size: 13
+                            }
+                        }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'عدد الطلاب'
+                        }
+                    }
+                }
+            }
+        });
+        
+        // الشكل 6أ: نسب الإنجاز 1446هـ
+        const ctx6a = document.getElementById('chart6a').getContext('2d');
+        new Chart(ctx6a, {
+            type: 'doughnut',
+            data: {
+                labels: ['أنجزوا (48.3%)', 'لم ينجزوا (51.7%)'],
+                datasets: [{
+                    data: [98, 105],
+                    backgroundColor: [colors.warning, colors.danger],
+                    borderWidth: 3,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 15,
+                            font: {
+                                size: 14
+                            }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const total = 203;
+                                const value = context.parsed;
+                                const percentage = ((value / total) * 100).toFixed(1);
+                                return context.label + ': ' + value + ' من ' + total + ' طالب';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        
+        // الشكل 6ب: نسب الإنجاز 1447هـ
+        const ctx6b = document.getElementById('chart6b').getContext('2d');
+        new Chart(ctx6b, {
+            type: 'doughnut',
+            data: {
+                labels: ['أنجزوا (89.8%)', 'لم ينجزوا (10.2%)'],
+                datasets: [{
+                    data: [176, 20],
+                    backgroundColor: [colors.success, colors.warning],
+                    borderWidth: 3,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 15,
+                            font: {
+                                size: 14
+                            }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const total = 196;
+                                const value = context.parsed;
+                                const percentage = ((value / total) * 100).toFixed(1);
+                                return context.label + ': ' + value + ' من ' + total + ' طالب';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
